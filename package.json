@@ -1,0 +1,52 @@
+{
+  "name": "chess-grandmaster-extension",
+  "version": "0.0.0",
+  "private": true,
+  "homepage": "https://github.com/shahradelahi/chess-grandmaster-extension",
+  "repository": "github:shahradelahi/chess-grandmaster-extension",
+  "license": "GPL-3.0",
+  "author": "Shahrad Elahi <shahrad@litehex.com> (https://github.com/shahradelahi)",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm typecheck && tsup",
+    "build:chrome": "pnpm typecheck && TARGET=chrome tsup",
+    "build:store": "pnpm typecheck && RELEASE=marketplace tsup",
+    "build:store:chrome": "pnpm typecheck && RELEASE=marketplace TARGET=chrome tsup",
+    "clean": "git clean -dfx **/node_modules/** dist .tsbuildinfo",
+    "dev": "tsup --watch data --watch src",
+    "dev:chrome": "TARGET=chrome tsup --watch data --watch src",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "pnpm typecheck && eslint .",
+    "lint:fix": "eslint --fix .",
+    "prerelease": "pnpm build && pnpm lint && pnpm format:check",
+    "test": "vitest --run",
+    "typecheck": "tsc --noEmit"
+  },
+  "prettier": "@shahrad/prettier-config",
+  "dependencies": {
+    "@floating-ui/dom": "^1.7.4",
+    "@se-oss/delay": "^1.0.0",
+    "@se-oss/lru": "^1.0.1",
+    "@se-oss/timestamp": "^1.0.0",
+    "eventemitter3": "^5.0.1",
+    "ky": "^1.14.2",
+    "lucide": "^0.562.0",
+    "preact": "^10.28.1"
+  },
+  "devDependencies": {
+    "@shahrad/eslint-config": "^1.0.1",
+    "@shahrad/prettier-config": "^1.2.2",
+    "@shahrad/tsconfig": "^1.2.0",
+    "@types/chrome": "^0.1.32",
+    "@types/firefox-webext-browser": "^143.0.0",
+    "@types/node": "^25.0.3",
+    "eslint": "^9.39.2",
+    "globals": "^16.5.0",
+    "prettier": "^3.7.4",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.16"
+  },
+  "packageManager": "pnpm@10.27.0+sha512.72d699da16b1179c14ba9e64dc71c9a40988cbdc65c264cb0e489db7de917f20dcf4d64d8723625f2969ba52d4b7e2a1170682d9ac2a5dcaeaab732b7e16f04a"
+}

@@ -1,0 +1,106 @@
+name: Release Extension
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build and Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # ---------------------------------------------------------
+      # 1. FIREFOX (GitHub/Unlocked Version)
+      # ---------------------------------------------------------
+      - name: Build Firefox (Unlocked)
+        run: pnpm build
+
+      - name: Package Firefox (Unlocked)
+        run: |
+          cd dist
+          zip -r ../grandmaster-firefox-${{ github.ref_name }}.zip .
+          cd ..
+
+      # ---------------------------------------------------------
+      # 2. CHROME (GitHub/Unlocked Version)
+      # ---------------------------------------------------------
+      - name: Build Chrome (Unlocked)
+        run: pnpm build:chrome
+
+      - name: Package Chrome (Unlocked)
+        run: |
+          cd dist
+          zip -r ../grandmaster-chrome-${{ github.ref_name }}.zip .
+          cd ..
+
+      # ---------------------------------------------------------
+      # 3. FIREFOX (Marketplace/Safe Version)
+      # ---------------------------------------------------------
+      - name: Build Firefox (Marketplace)
+        run: pnpm build:store
+
+      - name: Package Firefox (Marketplace)
+        run: |
+          cd dist
+          zip -r ../grandmaster-firefox-store-${{ github.ref_name }}.zip .
+          cd ..
+
+      # ---------------------------------------------------------
+      # 4. CHROME (Marketplace/Safe Version)
+      # ---------------------------------------------------------
+      - name: Build Chrome (Marketplace)
+        run: pnpm build:store:chrome
+
+      - name: Package Chrome (Marketplace)
+        run: |
+          cd dist
+          zip -r ../grandmaster-chrome-store-${{ github.ref_name }}.zip .
+          cd ..
+
+      # ---------------------------------------------------------
+      # Checksums & Release Note Generation
+      # ---------------------------------------------------------
+      - name: Generate Checksums
+        id: checksums
+        run: |
+          echo "### SHA256 Checksums" > RELEASE_NOTES.md
+          echo "\`\`\`" >> RELEASE_NOTES.md
+          sha256sum *.zip | tee -a RELEASE_NOTES.md
+          echo "\`\`\`" >> RELEASE_NOTES.md
+
+          # Also save standard checksum file for uploading
+          sha256sum *.zip > checksums.txt
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            *.zip
+            checksums.txt
+          body_path: RELEASE_NOTES.md
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
