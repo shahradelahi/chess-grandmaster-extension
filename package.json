@@ -32,7 +32,7 @@
     "eventemitter3": "^5.0.1",
     "ky": "^1.14.2",
     "lucide": "^0.562.0",
-    "preact": "^10.28.1"
+    "preact": "^10.28.2"
   },
   "devDependencies": {
     "@shahrad/eslint-config": "^1.0.1",
